@@ -1,0 +1,159 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows (installer + portable zip)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+      - name: Frontend type check, tests and build
+        run: |
+          npx tsc --noEmit
+          npm test
+          npm run build
+      - name: License audit (GPL/AGPL/LGPL/SSPL, unknown licences, copyleft image stacks, network code)
+        run: python scripts/license_audit.py
+      - name: Rust tests (core + app)
+        run: cargo test --workspace --locked
+      - name: Build installer (NSIS)
+        run: npx tauri build --bundles nsis
+      - name: Installer, portable zip and checksums
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json | ConvertFrom-Json).version
+          if ("$env:GITHUB_REF_TYPE" -eq "tag" -and "$env:GITHUB_REF_NAME" -ne "v$v") { throw "Tag $env:GITHUB_REF_NAME does not match package.json version $v" }
+          New-Item -ItemType Directory release | Out-Null
+          $setup = "TekPix_${v}_x64-setup.exe"
+          $built = Get-ChildItem target/release/bundle/nsis -Filter *-setup.exe | Select-Object -First 1
+          if (-not $built) { throw "NSIS installer not found" }
+          Copy-Item $built.FullName "release/$setup"
+          $dir = "TekPix-$v-windows-portable"
+          New-Item -ItemType Directory $dir | Out-Null
+          $exe = "target/release/TekPix.exe"
+          if (-not (Test-Path $exe)) { $exe = (Get-ChildItem target/release -Filter *.exe | Where-Object { $_.BaseName -ieq 'tekpix' } | Select-Object -First 1).FullName }
+          if (-not $exe) { throw "TekPix.exe not found" }
+          Copy-Item $exe "$dir/TekPix.exe"
+          Copy-Item README.md, LICENSE, NOTICE, THIRD_PARTY_NOTICES.md, CHANGELOG.md $dir
+          foreach ($f in @("TekPix.exe", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "README.md", "CHANGELOG.md")) { if (-not (Test-Path "$dir/$f")) { throw "portable folder is missing $f" } }
+          Compress-Archive -Path $dir -DestinationPath "release/$dir.zip"
+          Push-Location release
+          $lines = Get-ChildItem -File | Sort-Object Name | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.Name -Algorithm SHA256).Hash.ToLower(), $_.Name }
+          Set-Content -Path "TekPix-$v-SHA256SUMS.txt" -Value $lines -Encoding ascii
+          Get-Content "TekPix-$v-SHA256SUMS.txt"
+          Pop-Location
+          foreach ($f in @($setup, "$dir.zip", "TekPix-$v-SHA256SUMS.txt")) { if (-not (Test-Path "release/$f")) { throw "missing release/$f" } }
+      - name: Self-check (--diagnose) from the unzipped portable exe
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json | ConvertFrom-Json).version
+          Expand-Archive "release/TekPix-$v-windows-portable.zip" -DestinationPath portable-check
+          $exe = Resolve-Path "portable-check/TekPix-$v-windows-portable/TekPix.exe"
+          $report = Join-Path $env:TEMP "tekpix-diagnose.txt"
+          if (Test-Path $report) { Remove-Item $report }
+          $p = Start-Process -FilePath $exe -ArgumentList '--diagnose' -Wait -PassThru -NoNewWindow
+          if (-not (Test-Path $report)) { throw "no diagnose report at $report" }
+          Get-Content $report
+          if ($p.ExitCode -ne 0) { throw "--diagnose exited with $($p.ExitCode)" }
+          if (-not (Select-String -Path $report -Pattern "RESULT: PASS \(9/9 checks passed\)" -Quiet)) { throw "--diagnose did not pass 9/9" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tekpix-windows
+          path: release/*
+
+  linux:
+    name: Linux (ubuntu-22.04)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: WebKitGTK and friends for Tauri
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
+      - name: License audit
+        run: python scripts/license_audit.py
+      - run: cargo test --workspace --locked
+      - run: cargo build -p tekpix --locked
+      - name: Self-check (--diagnose)
+        run: |
+          set -o pipefail
+          ./target/debug/tekpix --diagnose | tee diagnose.txt
+          grep -q "RESULT: PASS (9/9 checks passed)" diagnose.txt
+
+  macos:
+    name: macOS (macos-latest)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: cargo test --workspace --locked
+      - run: cargo build -p tekpix --locked
+      - name: Self-check (--diagnose)
+        run: |
+          set -o pipefail
+          ./target/debug/tekpix --diagnose | tee diagnose.txt
+          grep -q "RESULT: PASS (9/9 checks passed)" diagnose.txt
+
+  release:
+    name: Upload release assets
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tekpix-windows
+          path: release
+      - name: Create the release (never replaces an existing release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -l release
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists. Releases are never overwritten; bump the version instead." >&2
+            exit 1
+          fi
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --title "TekPix ${TAG#v}" --notes "See CHANGELOG.md. Windows: TekPix_${TAG#v}_x64-setup.exe (installer) or TekPix-${TAG#v}-windows-portable.zip (no install). Check downloads against TekPix-${TAG#v}-SHA256SUMS.txt."

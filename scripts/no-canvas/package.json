@@ -1,0 +1,7 @@
+{
+  "name": "canvas",
+  "version": "3.2.0-tekpix-stub",
+  "description": "Empty stand-in for node-canvas. Fabric.js lists node-canvas as an optional dependency for running in Node; TekPix only runs Fabric in the app window, so this stub keeps the native Cairo/Pango (LGPL) binaries out of node_modules.",
+  "license": "MIT",
+  "main": "index.js"
+}

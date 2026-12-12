@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>TekPix</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2c140e"/>
+      <stop offset="1" stop-color="#5c2615"/>
+    </linearGradient>
+    <clipPath id="photo"><rect x="224" y="280" width="576" height="464" rx="28"/></clipPath>
+  </defs>
+  <rect x="32" y="32" width="960" height="960" rx="200" fill="url(#bg)"/>
+  <rect x="176" y="232" width="672" height="560" rx="64" fill="#f7ebdf"/>
+  <rect x="224" y="280" width="576" height="464" rx="28" fill="#2c140e"/>
+  <circle cx="650" cy="392" r="58" fill="#d9a441"/>
+  <g clip-path="url(#photo)">
+    <polygon points="224,744 224,640 392,452 560,650 630,590 800,744" fill="#e5573b"/>
+    <polygon points="470,744 630,560 800,700 800,744" fill="#d9a441"/>
+  </g>
+  <polygon points="816,168 838,226 896,248 838,270 816,328 794,270 736,248 794,226" fill="#d9a441"/>
+</svg>
