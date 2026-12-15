@@ -25,10 +25,10 @@ Free and open source under the MIT License. Part of the TekTribe Ecosystem: [ove
 
 Download from the [Releases page](https://github.com/Napistu69/TekPix/releases):
 
-- **TekPix_0.1.0_x64-setup.exe**: the installer. Later versions install over it and keep your shortcuts.
-- **TekPix-0.1.0-windows-portable.zip**: no install. Unzip anywhere and run `TekPix.exe`.
+- **TekPix_0.1.1_x64-setup.exe**: the installer. Later versions install over it and keep your shortcuts.
+- **TekPix-0.1.1-windows-portable.zip**: no install. Unzip anywhere and run `TekPix.exe`.
 
-To check a download, compare it with `TekPix-0.1.0-SHA256SUMS.txt` (in PowerShell: `Get-FileHash .\TekPix_0.1.0_x64-setup.exe`).
+To check a download, compare it with `TekPix-0.1.1-SHA256SUMS.txt` (in PowerShell: `Get-FileHash .\TekPix_0.1.1_x64-setup.exe`).
 
 ## Use
 

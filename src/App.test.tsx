@@ -199,7 +199,7 @@ describe("TekPix window", () => {
     const ext = vi.spyOn(api, "openExternal");
     await mount(api);
     await click(byLabel("About TekPix"));
-    expect(document.body.textContent).toContain("Version 0.1.0");
+    expect(document.body.textContent).toContain("Version 0.1.1");
     expect(byText("button", "Check for updates")).toBeNull();
     await click(byText("button", "GitHub"));
     expect(ext).not.toHaveBeenCalled();

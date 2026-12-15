@@ -6,7 +6,7 @@ import { jsonHeader, packBitmap, unpackBitmap, formatInfo } from "./format";
 import { LOOKS, outputSize } from "./pipeline";
 
 export const isDesktop = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
 export const LINKS = { github: "https://github.com/Napistu69/TekPix", releases: "https://github.com/Napistu69/TekPix/releases", overseer: "https://overseer.ae" };
 export const IMAGE_EXTS = ["png", "jpg", "jpeg", "webp", "bmp", "gif"];
 
