@@ -6,6 +6,8 @@ Everything happens on your computer. TekPix never goes online, has no account an
 
 Free and open source under the MIT License. Part of the TekTribe Ecosystem: [overseer.ae](https://overseer.ae).
 
+![TekPix in the Ember theme: the start screen with thumbnail and post sizes](docs/screenshots/tekpix-ember.png)
+
 ## What it does
 
 - **Ready-made sizes:** YouTube Thumbnail 1280×720, X Post 1200×675, Instagram Square 1080×1080, Instagram Portrait 1080×1350, Story / Reel 1080×1920, or any custom size.
