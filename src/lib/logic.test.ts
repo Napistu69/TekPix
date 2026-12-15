@@ -22,7 +22,7 @@ describe("themes", () => {
     const j = THEMES.jungle.vars;
     expect(THEMES.jungle.label).toBe("Jungle");
     expect(j.text.toUpperCase()).toBe("#FFFFFF");
-    expect(j.accent.toUpperCase()).toBe("#005500");
+    expect(j.accent.toUpperCase()).toBe("#55FF00");
     expect(j.bg3.toUpperCase()).toBe("#00AA00");
     expect(j.button.toUpperCase()).toBe("#00FF7F");
     expect(contrastRatio(j.button, j.buttonText)).toBeGreaterThan(7);
