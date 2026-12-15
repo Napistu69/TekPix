@@ -19,3 +19,7 @@ strip = true
 # Encoders are slow unoptimised; keep tests and --diagnose quick in debug builds too.
 [profile.dev.package."*"]
 opt-level = 3
+
+# option-ext is MPL-2.0 (pulled in by Tauri through dirs-sys); this MIT version, copied from TekWave 0.2, replaces it so no MPL code ships.
+[patch.crates-io]
+option-ext = { path = "patches/option-ext" }
